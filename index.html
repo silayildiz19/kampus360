@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kampüs 360 | Öğrenci Bilgi Sistemi</title>
+<style>
+:root{color-scheme:light;--ink:#152640;--muted:#526682;--line:#dbe4ef;--soft:#f1f5fb;--blue:#1948b9;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.45}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #758eff;outline-offset:3px}
+header{background:var(--white);border-bottom:1px solid var(--line)}.top,main{max-width:1350px;margin:auto;padding-inline:clamp(16px,4vw,56px)}.top{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding-block:12px;flex-wrap:wrap}
+.brand,.connection,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.brand{font-weight:800;font-size:20px;letter-spacing:-.6px}.mark{display:grid;place-items:center;background:#2148b9;color:white;border-radius:11px;width:36px;height:36px;font-size:16px}.status{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:7px}.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#ae6a13}.status[data-live=true]::before{background:#168359}
+button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:8px 12px;font-weight:650;font-size:13px}button:hover{background:#edf3ff}.primary{background:#2148b9;border-color:#2148b9;color:#fff}.primary:hover{background:#15348b}
+main{padding-block:32px 48px}.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;color:white;background:linear-gradient(112deg,#101e3e 12%,#16366d 65%,#214dbc);padding:clamp(24px,4.5vw,56px);min-height:215px;display:flex;flex-direction:column;justify-content:center}
+.hero::after{content:"";width:290px;height:290px;border:2px solid #90aaff99;border-radius:37%;position:absolute;z-index:-1;transform:rotate(30deg);right:-8px;top:-90px;box-shadow:0 0 0 32px #90aaff22,0 0 0 64px #90aaff19,0 0 0 96px #90aaff12}
+.hero p{margin:0;color:#d9e6ff;max-width:470px}.hero .term{letter-spacing:.11em;text-transform:uppercase;font-size:12px;font-weight:750;margin-bottom:11px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(31px,4.6vw,54px);line-height:1.1;letter-spacing:-.045em;margin-bottom:11px}h2{font-size:22px;letter-spacing:-.03em;margin-bottom:0}h3{font-size:16px;margin-bottom:10px}.muted,.help{color:var(--muted);font-size:13px}.help{margin:7px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:17px 0 26px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:16px}.stat{padding:16px 18px;display:grid;gap:4px}.stat strong{font-size:27px;line-height:1.1;letter-spacing:-.04em;color:var(--blue)}
+.workspace{display:grid;grid-template-columns:minmax(245px,.78fr) minmax(0,1.5fr);gap:17px;align-items:start}.panel{min-width:0;padding:19px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;flex-wrap:wrap}
+input,select{width:100%;border:1px solid #c9d6e6;border-radius:8px;padding:9px 10px;color:var(--ink);background:white;min-width:0}label{font-weight:650;font-size:13px;display:block}label input,label select{margin-top:5px}.filters{display:grid;gap:9px}.student-list{max-height:430px;overflow:auto;display:grid;gap:4px;margin-top:9px}.student-list button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border-color:transparent;padding:9px}.student-list button[aria-pressed=true]{background:#e9efff;border-color:#bfd0fb;color:#173f9d}.avatar{flex:none;border-radius:9px;width:34px;height:34px;display:grid;place-items:center;background:#dde8fa;color:#214383;font-weight:800;font-size:12px}.person{display:grid;gap:2px}.person small{color:var(--muted);font-weight:500}.student-title{display:flex;align-items:center;gap:10px}.student-title .avatar{width:43px;height:43px;font-size:14px}
+.average{background:#edf3ff;color:#173f9d;padding:7px 10px;border-radius:8px;font-size:13px;font-weight:750}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:10px 8px;border-bottom:1px solid #e5ebf4;vertical-align:middle}thead{background:#f0f4fb}thead th{white-space:nowrap}tbody th{min-width:120px}td small{white-space:nowrap}.grade-low{color:#a03f13}.grade-pass{color:#116349}
+.sim{margin-top:18px;padding:15px;background:#f1f5ff;border:1px solid #dce6ff;border-radius:12px}.sim-fields{display:grid;grid-template-columns:1fr 125px;gap:10px}.sim output{display:block;margin-top:10px;color:#153e9d;font-size:13px;font-weight:750}
+[hidden]{display:none!important}.empty{color:var(--muted);padding:12px 6px}.notice{padding:10px 12px;border-radius:9px;background:#fff1dd;color:#79470f;margin:0 0 14px;font-size:13px}
+dialog{width:min(92vw,475px);border:1px solid var(--line);border-radius:17px;padding:23px;color:var(--ink);box-shadow:0 14px 50px #14244e33}dialog::backdrop{background:#0d1e49a0}dialog label{margin:12px 0}dialog .actions{margin-top:15px}
+@media(max-width:780px){.workspace{grid-template-columns:1fr}.student-list{max-height:190px}.hero::after{opacity:.36}.top{padding-block:10px}}
+@media(max-width:490px){.stats{grid-template-columns:1fr 1fr}.stat{padding:12px}.panel{padding:13px}.sim-fields{grid-template-columns:1fr}.hero{min-height:185px}main{padding-top:18px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">K</span>Kampüs 360</div>
+  <div class="connection">
+    <span class="status" id="status" role="status">Örnek veriler</span>
+    <button type="button" id="refresh" hidden>Verileri yenile</button>
+    <button type="button" id="open-connection">Supabase bağlantısı</button>
+  </div>
+</div></header>
+<main>
+  <p class="notice" id="notice" role="alert" hidden></p>
+  <section class="hero" aria-labelledby="page-title">
+    <p class="term">2026–2027 Güz Dönemi</p>
+    <h1 id="page-title">Öğrenci Bilgi Sistemi</h1>
+    <p>Ders kayıtlarını ve sınav sonuçlarını incele, hedeflediğin ortalama için gereken final notunu hesapla.</p>
+  </section>
+  <section class="stats" aria-label="Dönem özeti">
+    <div class="stat"><strong id="student-count">—</strong><span>Öğrenci</span></div>
+    <div class="stat"><strong id="course-count">—</strong><span>Ders</span></div>
+    <div class="stat"><strong id="grade-count">—</strong><span>Sınav notu</span></div>
+    <div class="stat"><strong id="overall-average">—</strong><span>Genel ders ortalaması</span></div>
+  </section>
+  <div class="workspace">
+    <section class="panel" aria-labelledby="students-heading">
+      <div class="section-head"><h2 id="students-heading">Öğrenciler</h2><span class="muted" id="matches" aria-live="polite"></span></div>
+      <div class="filters">
+        <label>Öğrenci ara<input id="search" type="search" placeholder="Ad, soyad veya numara"></label>
+        <label>Bölüm<select id="department"></select></label>
+      </div>
+      <div class="student-list" id="student-list"></div>
+    </section>
+    <section class="panel" aria-labelledby="details-heading">
+      <div class="section-head">
+        <div class="student-title"><span class="avatar" id="initials" aria-hidden="true"></span><div>
+          <h2 id="details-heading" aria-live="polite">Ders ve not dökümü</h2>
+          <div class="muted" id="student-info"></div>
+        </div></div>
+        <span class="average" id="student-average" hidden></span>
+      </div>
+      <p class="empty" id="empty-details" hidden>Listeden bir öğrenci seç.</p>
+      <div id="details-content">
+        <div class="table-wrap">
+          <table aria-label="Dersler ve sınav notları">
+            <thead><tr><th scope="col">Ders</th><th scope="col">Kredi</th><th scope="col">Vize</th><th scope="col">Final</th><th scope="col">Ortalama</th></tr></thead>
+            <tbody id="grades"></tbody>
+          </table>
+        </div>
+        <p class="help">Vize %40 · Final %60 · Başarı eşiği 60</p>
+        <section class="sim" id="simulator">
+          <h3>Final hedefi</h3>
+          <div class="sim-fields">
+            <label>Ders<select id="goal-course"></select></label>
+            <label>Hedef ortalama<input id="goal" type="number" min="0" max="100" step="1" value="70"></label>
+          </div>
+          <output id="goal-result" aria-live="polite"></output>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="connection-dialog" aria-labelledby="connection-heading">
+  <h2 id="connection-heading">Supabase bağlantısı</h2>
+  <form id="connection-form">
+    <label>Project URL<input id="project-url" type="url" required placeholder="https://proje.supabase.co"></label>
+    <label>Publishable key<input id="project-key" required placeholder="sb_publishable_…" spellcheck="false" autocomplete="off"></label>
+    <p class="help">Supabase’te SQL dosyasını çalıştırdıktan sonra bu iki değeri gir.</p>
+    <p class="notice" id="form-error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="submit" id="connect" class="primary">Bağlan</button>
+      <button type="button" id="use-demo">Örnek verilere dön</button>
+      <button type="button" id="close-connection">Kapat</button>
+    </div>
+  </form>
+</dialog>
+<script>
+"use strict"
+// Paylaşılabilir sürüm için buraya Project URL ve publishable key yazılır.
+const DEFAULT_CONNECTION = {"url":"https://qxtewjzeocxhsivpbkwu.supabase.co","key":"sb_publishable_zPs3sVSHi4SLF95hBI0Ong_3SfkT-bs"}
+const STORAGE_KEY = "kampus360-connection"
+const byId = id => document.getElementById(id)
+const format = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 })
+const departments = ["Yönetim Bilişim Sistemleri", "Bilgisayar Mühendisliği", "İşletme"]
+const names = ["Ada", "Deniz", "Eylül", "Arda", "İpek", "Efe", "Duru", "Emir", "Defne", "Mert"]
+const surnames = ["Aydın", "Kaya", "Demir", "Yalçın", "Aksoy"]
+const courses = [
+  { id: 1, code: "YBS101", title: "Bilişim Sistemlerine Giriş", credits: 5 },
+  { id: 2, code: "BLG101", title: "Programlama Temelleri", credits: 6 },
+  { id: 3, code: "MAT101", title: "Matematik I", credits: 5 },
+  { id: 4, code: "ISL101", title: "Genel İşletme", credits: 4 },
+  { id: 5, code: "VTB101", title: "Veritabanı Tasarımı", credits: 5 }
+]
+
+function demoStudents() {
+  return Array.from({ length: 50 }, (_, index) => {
+    const id = index + 1
+    return {
+      id,
+      student_no: "2026" + String(id).padStart(3, "0"),
+      full_name: names[index % 10] + " " + surnames[Math.floor(index / 10)],
+      department: departments[index % 3],
+      enrollments: courses.map(course => ({
+        course,
+        grades: [
+          { exam: "vize", score: 35 + (id * 13 + course.id * 17) % 66 },
+          { exam: "final", score: 40 + (id * 19 + course.id * 11) % 61 }
+        ]
+      }))
+    }
+  })
+}
+
+function readConnection() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? DEFAULT_CONNECTION
+  } catch {
+    return DEFAULT_CONNECTION
+  }
+}
+
+function storeConnection(value) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+  } catch {
+    // The current tab can still use the connection when storage is blocked.
+  }
+}
+
+let students = demoStudents()
+let connection = readConnection()
+let dataSource = "Örnek veriler"
+let selectedId = students[0].id
+let selectedCourseId = null
+let loading = false
+const dialog = byId("connection-dialog")
+
+function element(tag, value, className) {
+  const node = document.createElement(tag)
+  node.textContent = value
+  if (className) node.className = className
+  return node
+}
+
+function setNotice(node, message) {
+  node.textContent = message
+  node.hidden = !message
+}
+
+function initials(name) {
+  return name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toLocaleUpperCase("tr-TR")
+}
+
+function exam(enrollment, type) {
+  return enrollment.grades.find(grade => grade.exam === type)?.score ?? null
+}
+
+function courseAverage(enrollment) {
+  const midterm = exam(enrollment, "vize")
+  const final = exam(enrollment, "final")
+  return midterm === null || final === null ? null : (midterm * 4 + final * 6) / 10
+}
+
+function average(values) {
+  const complete = values.filter(value => value !== null)
+  return complete.length ? complete.reduce((sum, value) => sum + value, 0) / complete.length : null
+}
+
+function numeric(value) {
+  return value === null ? "—" : format.format(value)
+}
+
+function renderData() {
+  const enrollments = students.flatMap(student => student.enrollments)
+  byId("student-count").textContent = format.format(students.length)
+  byId("course-count").textContent = new Set(enrollments.map(entry => entry.course.id)).size
+  byId("grade-count").textContent = format.format(enrollments.reduce((sum, entry) => sum + entry.grades.length, 0))
+  byId("overall-average").textContent = numeric(average(enrollments.map(courseAverage)))
+  const departmentSelect = byId("department")
+  const previous = departmentSelect.value
+  const available = [...new Set(students.map(student => student.department))].sort((a, b) => a.localeCompare(b, "tr"))
+  departmentSelect.replaceChildren(new Option("Tüm bölümler", ""), ...available.map(department => new Option(department)))
+  if (available.includes(previous)) departmentSelect.value = previous
+  renderList()
+}
+
+function renderList(focusStudent = false) {
+  const query = byId("search").value.trim().toLocaleLowerCase("tr-TR")
+  const department = byId("department").value
+  const filtered = students.filter(student =>
+    (!department || student.department === department) &&
+    (student.full_name + " " + student.student_no).toLocaleLowerCase("tr-TR").includes(query)
+  )
+  if (!filtered.some(student => student.id === selectedId)) selectedId = filtered[0]?.id ?? null
+  byId("matches").textContent = filtered.length + " sonuç"
+  const list = byId("student-list")
+  list.replaceChildren()
+  if (!filtered.length) list.append(element("p", "Aramana uygun öğrenci bulunamadı.", "empty"))
+  for (const student of filtered) {
+    const button = document.createElement("button")
+    button.type = "button"
+    button.setAttribute("aria-pressed", String(student.id === selectedId))
+    const avatar = element("span", initials(student.full_name), "avatar")
+    avatar.setAttribute("aria-hidden", "true")
+    const person = element("span", "", "person")
+    person.append(element("strong", student.full_name), element("small", student.student_no))
+    button.append(avatar, person)
+    button.addEventListener("click", () => {
+      selectedId = student.id
+      renderList(true)
+    })
+    list.append(button)
+  }
+  if (focusStudent) list.querySelector('[aria-pressed="true"]')?.focus()
+  renderDetails()
+}
+
+function renderDetails() {
+  const student = students.find(entry => entry.id === selectedId)
+  byId("initials").hidden = !student
+  byId("empty-details").hidden = Boolean(student)
+  byId("details-content").hidden = !student
+  byId("student-average").hidden = !student
+  byId("details-heading").textContent = student?.full_name ?? "Ders ve not dökümü"
+  byId("student-info").textContent = student ? student.student_no + " · " + student.department : ""
+  if (!student) return
+
+  byId("initials").textContent = initials(student.full_name)
+  byId("student-average").textContent = "Ortalama " + numeric(average(student.enrollments.map(courseAverage)))
+  const grades = byId("grades")
+  grades.replaceChildren()
+  const goalCourse = byId("goal-course")
+  goalCourse.replaceChildren()
+  byId("simulator").hidden = !student.enrollments.length
+
+  if (!student.enrollments.length) {
+    const cell = element("td", "Bu öğrencinin ders kaydı yok.")
+    cell.colSpan = 5
+    const row = document.createElement("tr")
+    row.append(cell)
+    grades.append(row)
+    return
+  }
+
+  for (const enrollment of student.enrollments) {
+    const { course } = enrollment
+    const title = element("th", course.title)
+    title.scope = "row"
+    title.append(document.createElement("br"), element("small", course.code, "muted"))
+    const score = courseAverage(enrollment)
+    const grade = element("td", "", score === null ? "" : score >= 60 ? "grade-pass" : "grade-low")
+    grade.append(element("strong", numeric(score)))
+    const row = document.createElement("tr")
+    row.append(title, element("td", course.credits), element("td", numeric(exam(enrollment, "vize"))),
+      element("td", numeric(exam(enrollment, "final"))), grade)
+    grades.append(row)
+    goalCourse.append(new Option(course.title, course.id))
+  }
+
+  if (student.enrollments.some(entry => entry.course.id === selectedCourseId)) goalCourse.value = selectedCourseId
+  selectedCourseId = Number(goalCourse.value)
+  renderGoal()
+}
+
+function renderGoal() {
+  const goal = byId("goal")
+  const entry = students.find(student => student.id === selectedId)?.enrollments
+    .find(enrollment => enrollment.course.id === selectedCourseId)
+  const output = byId("goal-result")
+  if (!entry || !goal.value || !goal.validity.valid) {
+    output.textContent = "0 ile 100 arasında bir tam sayı gir."
+    return
+  }
+  const midterm = exam(entry, "vize")
+  if (midterm === null) {
+    output.textContent = "Hesaplama için vize notu gerekiyor."
+    return
+  }
+  const minimum = Math.max(0, Math.ceil((10 * Number(goal.value) - 4 * midterm) / 6))
+  output.textContent = minimum > 100
+    ? "Bu hedefe ulaşmak için " + minimum + " gerekir. Final en fazla 100 puan olabilir."
+    : "Hedefe ulaşmak için gereken en düşük final notu " + minimum + "."
+}
+
+function renderConnection() {
+  const status = byId("status")
+  status.textContent = loading ? "Supabase’e bağlanıyor…" : dataSource
+  status.dataset.live = String(!loading && dataSource === "Supabase bağlı")
+  byId("refresh").hidden = !connection?.url
+  byId("refresh").disabled = loading
+  byId("connect").disabled = loading
+  byId("use-demo").disabled = loading
+}
+
+function parseConnection(value) {
+  const url = new URL(value.url.trim())
+  const key = value.key.trim()
+  if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("Supabase Project URL’sini HTTPS biçiminde ve ek yol olmadan gir.")
+  }
+  if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
+    throw new Error("sb_publishable_ ile başlayan anahtarı gir.")
+  }
+  return { url: url.origin, key }
+}
+
+async function fetchStudents(settings) {
+  const url = new URL("/rest/v1/k360_students", settings.url)
+  url.searchParams.set("select", "id,student_no,full_name,department,enrollments:k360_enrollments(course:k360_courses(id,code,title,credits),grades:k360_grades(exam,score))")
+  url.searchParams.set("order", "id.asc")
+  const response = await fetch(url, {
+    headers: { apikey: settings.key },
+    signal: AbortSignal.timeout(12000),
+    cache: "no-store"
+  })
+  if (!response.ok) throw new Error("Supabase isteği başarısız (HTTP " + response.status + "). Project URL, anahtar ve SQL kurulumunu kontrol et.")
+  const rows = await response.json()
+  if (!Array.isArray(rows) || !rows.length) {
+    throw new Error("Öğrenci kaydı gelmedi. SQL dosyasını bu Supabase projesinde çalıştır.")
+  }
+  for (const student of rows) student.enrollments.sort((a, b) => a.course.id - b.course.id)
+  return rows
+}
+
+async function connect(value, fromDialog = false) {
+  if (loading) return
+  const errorNode = fromDialog ? byId("form-error") : byId("notice")
+  setNotice(errorNode, "")
+  loading = true
+  renderConnection()
+
+  try {
+    const settings = parseConnection(value)
+    students = await fetchStudents(settings)
+    connection = settings
+    storeConnection(settings)
+    dataSource = "Supabase bağlı"
+    setNotice(byId("notice"), "")
+    renderData()
+    if (fromDialog && dialog.open) dialog.close()
+  } catch (error) {
+    const message = error instanceof TypeError || error.name === "TimeoutError"
+      ? "Bağlantı kurulamadı. İnternet bağlantısını ve Supabase Project URL’sini kontrol et."
+      : error.message
+    setNotice(errorNode, message)
+  } finally {
+    loading = false
+    renderConnection()
+  }
+}
+
+byId("search").addEventListener("input", () => renderList())
+byId("department").addEventListener("change", () => renderList())
+byId("goal").addEventListener("input", renderGoal)
+byId("goal-course").addEventListener("change", event => {
+  selectedCourseId = Number(event.target.value)
+  renderGoal()
+})
+byId("open-connection").addEventListener("click", () => {
+  byId("project-url").value = connection?.url ?? ""
+  byId("project-key").value = connection?.key ?? ""
+  setNotice(byId("form-error"), "")
+  dialog.showModal()
+})
+byId("close-connection").addEventListener("click", () => dialog.close())
+byId("connection-form").addEventListener("submit", event => {
+  event.preventDefault()
+  connect({ url: byId("project-url").value, key: byId("project-key").value }, true)
+})
+byId("refresh").addEventListener("click", () => connect(connection))
+byId("use-demo").addEventListener("click", () => {
+  connection = { url: "", key: "" }
+  storeConnection(connection)
+  students = demoStudents()
+  dataSource = "Örnek veriler"
+  setNotice(byId("notice"), "")
+  dialog.close()
+  renderConnection()
+  renderData()
+})
+
+renderData()
+renderConnection()
+if (connection?.url && connection?.key) connect(connection)
+</script>
+</body>
+</html>
